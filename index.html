@@ -1,0 +1,82 @@
+
+</div>
+
+<script>
+  const gainSlider = document.getElementById('gain');
+  const gainVal = document.getElementById('gainVal');
+  gainSlider.addEventListener('input', () => { gainVal.textContent = gainSlider.value; });
+
+  function simulate() {
+    const weaponSelect = document.getElementById('weapon');
+    const basePower = parseFloat(weaponSelect.value);
+    const themeColor = weaponSelect.options[weaponSelect.selectedIndex].dataset.color;
+    const modeMult = parseFloat(document.getElementById('mode').value);
+    const gain = parseFloat(gainSlider.value) / 100;
+    const targetSelect = document.getElementById('target');
+    const hp = parseFloat(targetSelect.value);
+    const icon = targetSelect.options[targetSelect.selectedIndex].dataset.icon;
+
+    // 威力計算
+    const totalPower = Math.round(basePower * modeMult * (gain * gain * 1.2 + 0.5));
+    const ratio = totalPower / hp;
+
+    // UI更新
+    document.documentElement.style.setProperty('--accent', themeColor);
+    const resultBox = document.getElementById('resultBox');
+    resultBox.style.display = 'block';
+    document.getElementById('powerScore').textContent = totalPower.toLocaleString() + ' PG';
+
+    const bldgIcon = document.getElementById('bldgIcon');
+    const blast = document.getElementById('blastEffect');
+    const badge = document.getElementById('damageBadge');
+    const desc = document.getElementById('damageDesc');
+
+    // アニメーションリセット
+    bldgIcon.textContent = icon;
+    bldgIcon.style.transform = 'scale(1) rotate(0deg)';
+    bldgIcon.style.opacity = '1';
+    bldgIcon.style.filter = 'none';
+
+    blast.style.transition = 'none';
+    blast.style.transform = 'scale(1)';
+    blast.style.opacity = '0.9';
+
+    setTimeout(() => {
+      const blastScale = Math.min(25, Math.max(4, ratio * 8));
+      blast.style.transition = 'all 0.5s ease-out';
+      blast.style.transform = `scale(${blastScale})`;
+      blast.style.opacity = '0';
+
+      if (ratio < 0.3) {
+        badge.textContent = '小破・表面損傷';
+        badge.style.background = '#334155';
+        badge.style.color = '#f8fafc';
+        bldgIcon.style.transform = 'translateX(4px)';
+        desc.textContent = '外壁にひび割れや焦げ跡が残る程度。建物の構造自体には問題なく、内部への被害は軽微です。';
+      } else if (ratio < 0.9) {
+        badge.textContent = '半壊・構造損傷';
+        badge.style.background = '#d97706';
+        badge.style.color = '#fff';
+        bldgIcon.style.transform = 'rotate(8deg) translateY(8px)';
+        desc.textContent = '直撃箇所が大きく陥没し、鉄骨や柱が歪んでいます。倒壊の危険があり立ち入り不能な状態です。';
+      } else if (ratio < 2.5) {
+        badge.textContent = '全壊・完全倒壊';
+        badge.style.background = '#dc2626';
+        badge.style.color = '#fff';
+        bldgIcon.textContent = '🏚️';
+        bldgIcon.style.transform = 'scale(0.85) translateY(15px)';
+        desc.textContent = '建物の耐久限界を完全に突破！爆風と衝撃波によって原型をとどめず崩壊し、瓦礫の山と化しました。';
+      } else {
+        badge.textContent = '消滅・クレーター化';
+        badge.style.background = '#7f1d1d';
+        badge.style.color = '#fca5a5';
+        bldgIcon.textContent = '🌋';
+        bldgIcon.style.transform = 'scale(1.1)';
+        desc.textContent = '過剰なエネルギーにより建物ごと蒸発・粉砕！周辺一帯の地形が変わり、巨大なクレーターが穿たれました。';
+      }
+    }, 50);
+  }
+</script>
+</body>
+
+</html>
